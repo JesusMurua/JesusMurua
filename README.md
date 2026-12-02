@@ -15,7 +15,7 @@
 in four families: food & beverage, quick service, retail and services. I designed and built it from scratch as its
 sole developer.
 
-**[finomx.app](https://finomx.app)** · **[app.finomx.app](https://app.finomx.app)**
+**[finomx.app](https://finomx.app)**
 
 <p align="center">
   <img src="assets/fino-restaurant.gif" width="760" alt="Fino's restaurant hub: the floor map with every table state, reception with today's reservations and waitlist, a delivery order accepted, and a table paying a split bill in cash and card with tip">
