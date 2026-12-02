@@ -62,7 +62,7 @@ Backend   │ .NET 10 · ASP.NET Core · EF Core · PostgreSQL (Supabase) · Sig
 Frontend  │ Angular 22 · PrimeNG 22 · TypeScript · Signals · RxJS · Dexie.js (offline-first PWA)
 Landing   │ Next.js
 Hardware  │ Web Bluetooth · ESC/POS · .NET Windows bridge · Web Push
-Infra     │ Vercel · Render (Docker) · Supabase · Cloudflare · GitHub Actions (self-hosted runners)
+Infra     │ Vercel · Render (Docker) · Supabase · Cloudflare · GitHub Actions (GitHub-hosted, Blacksmith and self-hosted runners)
 Payments  │ Stripe · MercadoPago · Clip
 Delivery  │ Uber Eats · Rappi · DiDi Food
 Testing   │ xUnit + real PostgreSQL · Karma · Playwright · Vitest · contract tests · mutation testing
