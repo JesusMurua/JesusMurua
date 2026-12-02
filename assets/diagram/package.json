@@ -1,0 +1,13 @@
+{
+  "name": "fino-architecture-diagram",
+  "private": true,
+  "description": "Builds assets/fino-architecture.png from build.mjs",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.59.1",
+    "simple-icons": "^16.38.1"
+  }
+}
