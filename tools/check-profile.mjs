@@ -14,8 +14,10 @@
 //   site-link-first-screen-desktop  desktop: a link to jesusmurua.github.io inside the README, in the first screen
 //   site-link-first-screen-phone    phone: a link to jesusmurua.github.io anywhere in the first screen of the profile
 //   theme-variants                  the Fino logo and the architecture diagram load the file for the theme
-//   cursor-blinks                   two captures of the brand 550 ms apart differ; with reducedMotion 'reduce' they
-//                                   are equal
+//   cursor-blinks                   captures of the brand 550 ms apart differ; with reducedMotion 'reduce' they are
+//                                   equal. Three captures, not two: a capture takes T ms, so a pair lands T/550 of the
+//                                   time in the same phase of a 1.1 s blink; of two consecutive pairs one always
+//                                   straddles a single phase change while T < 275
 //   animations-play                 two captures of each README animation 1.5 s apart differ
 //   no-broken-image                 every README image has naturalWidth > 0, after scrolling the page to the end
 //   no-third-party-image            no README image is served from camo.githubusercontent.com
@@ -126,6 +128,19 @@ async function scrollAll(page) {
 
 const imgLocator = (page, index) => page.locator('article.markdown-body img').nth(index);
 const same = (a, b) => Buffer.compare(a, b) === 0;
+/** Three captures of `loc`, 550 ms apart: half the brand's 1.1 s blink. */
+async function captures(loc, page) {
+  const shots = [];
+  let took = 0;
+  for (let i = 0; i < 3; i++) {
+    if (i) await page.waitForTimeout(550);
+    const t0 = performance.now();
+    shots.push(await loc.screenshot());
+    took = Math.max(took, performance.now() - t0);
+  }
+  shots.took = Math.round(took);
+  return shots;
+}
 
 for (const scheme of SCHEMES) {
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
@@ -161,11 +176,10 @@ for (const scheme of SCHEMES) {
       // cursor-blinks, moving half
       if (!brand) record('cursor-blinks', where, false, 'no brand image to capture');
       else {
-        const loc = imgLocator(page, brand.index);
-        const a = await loc.screenshot();
-        await page.waitForTimeout(550);
-        const b = await loc.screenshot();
-        record('cursor-blinks', where, !same(a, b), same(a, b) ? 'two captures 550 ms apart are equal' : 'blinks');
+        const shots = await captures(imgLocator(page, brand.index), page);
+        const moves = !same(shots[0], shots[1]) || !same(shots[1], shots[2]);
+        record('cursor-blinks', where, moves,
+          `${moves ? 'blinks' : 'three captures 550 ms apart are equal'} (slowest capture ${shots.took} ms)`);
       }
 
       // animations-play
@@ -235,12 +249,10 @@ for (const scheme of SCHEMES) {
   const brand = (await readmeImages(page)).find((i) => BRAND_ANY.test(i.src));
   if (!brand) record('cursor-blinks', where, false, 'no brand image to capture');
   else {
-    const loc = imgLocator(page, brand.index);
-    const a = await loc.screenshot();
-    await page.waitForTimeout(550);
-    const b = await loc.screenshot();
-    record('cursor-blinks', where, same(a, b),
-      `${path.basename(new URL(brand.src).pathname)}: ${same(a, b) ? 'still' : 'moves with reduced motion'}`);
+    const shots = await captures(imgLocator(page, brand.index), page);
+    const still = same(shots[0], shots[1]) && same(shots[1], shots[2]);
+    record('cursor-blinks', where, still,
+      `${path.basename(new URL(brand.src).pathname)}: ${still ? 'still' : 'moves with reduced motion'}`);
   }
   await context.close();
 }
