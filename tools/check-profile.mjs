@@ -57,8 +57,11 @@ const record = (name, where, ok, detail) => {
   (ok ? passes : failures).push(line);
 };
 
-// The file name a theme must load, for each themed image of the README.
+// The file name a theme must load, for each themed image of the README. The brand has a still variant per theme
+// (`-still`) that the README picks with reduced motion: Chromium does not apply prefers-reduced-motion inside an SVG
+// loaded as an image, so the page's <source media> has to choose it.
 const BRAND = { light: /\/jm-on-light\.svg(\?|$)/, dark: /\/jm-on-dark\.svg(\?|$)/ };
+const BRAND_ANY = /\/jm-on-(light|dark)(-still)?\.svg(\?|$)/;
 const FINO_LOGO = { light: /\/fino-logo\.png(\?|$)/, dark: /\/fino-logo-blanco\.png(\?|$)/ };
 const DIAGRAM = { light: /\/fino-architecture\.png(\?|$)/, dark: /\/fino-architecture-dark\.png(\?|$)/ };
 const ANIMATIONS = { restaurant: /\/fino-restaurant\.(gif|webp)(\?|$)/, phone: /\/fino-pos\.(gif|webp)(\?|$)/ };
@@ -131,7 +134,7 @@ for (const scheme of SCHEMES) {
     await settle(page);
     const screen = await firstScreen(page, viewport.height);
     const images = await readmeImages(page);
-    const brand = images.find((i) => /\/jm-on-(light|dark)\.svg(\?|$)/.test(i.src));
+    const brand = images.find((i) => BRAND_ANY.test(i.src));
 
     if (vpName === 'desktop') {
       // brand-first-screen
@@ -229,14 +232,15 @@ for (const scheme of SCHEMES) {
   const where = `${scheme} 1440 reduced-motion`;
   const { context, page } = await open(URL_, VIEWPORTS.desktop, scheme, 'reduce');
   await settle(page);
-  const brand = (await readmeImages(page)).find((i) => /\/jm-on-(light|dark)\.svg(\?|$)/.test(i.src));
+  const brand = (await readmeImages(page)).find((i) => BRAND_ANY.test(i.src));
   if (!brand) record('cursor-blinks', where, false, 'no brand image to capture');
   else {
     const loc = imgLocator(page, brand.index);
     const a = await loc.screenshot();
     await page.waitForTimeout(550);
     const b = await loc.screenshot();
-    record('cursor-blinks', where, same(a, b), same(a, b) ? 'still' : 'moves with reduced motion');
+    record('cursor-blinks', where, same(a, b),
+      `${path.basename(new URL(brand.src).pathname)}: ${same(a, b) ? 'still' : 'moves with reduced motion'}`);
   }
   await context.close();
 }

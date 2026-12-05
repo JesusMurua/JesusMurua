@@ -13,4 +13,5 @@ Set up once, from this folder: `npm ci`, then `npx playwright install chromium`.
 
 The brand (`../assets/brand/`) is the JM_ logo: `jm-on-light.svg` for light backgrounds and `jm-on-dark.svg` for dark
 ones. Each only adds a `<style>` to the original drawing so the orange cursor blinks (1.1 s, `steps(1)`) and stays still
-with `prefers-reduced-motion: reduce`.
+with `prefers-reduced-motion: reduce`. Chromium does not apply that preference inside an SVG loaded as an image, so the
+`-still` files (the original drawings, untouched) are what the README's `<picture>` picks with reduced motion.

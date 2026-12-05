@@ -1,6 +1,8 @@
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/brand/jm-on-dark-still.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/jm-on-dark.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/brand/jm-on-light-still.svg">
     <img src="assets/brand/jm-on-light.svg" width="200" alt="JM_">
   </picture>
 </p>
