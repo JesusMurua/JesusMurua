@@ -147,6 +147,18 @@ async function scrollAll(page) {
 
 const imgLocator = (page, index) => page.locator('article.markdown-body img').nth(index);
 const same = (a, b) => Buffer.compare(a, b) === 0;
+/** A capture of `loc`, retried: GitHub re-renders the README after load, which detaches the element mid-capture. */
+async function shot(loc) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await loc.screenshot({ timeout: 15_000 });
+    } catch (e) {
+      if (attempt >= 3 || !/not attached|detached/i.test(String(e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+}
+
 /** Three captures of `loc`, 550 ms apart: half the brand's 1.1 s blink. */
 async function captures(loc, page) {
   const shots = [];
@@ -154,13 +166,15 @@ async function captures(loc, page) {
   for (let i = 0; i < 3; i++) {
     if (i) await page.waitForTimeout(550);
     const t0 = performance.now();
-    shots.push(await loc.screenshot());
+    shots.push(await shot(loc));
     took = Math.max(took, performance.now() - t0);
   }
   shots.took = Math.round(took);
   return shots;
 }
 
+/** Every assertion that needs the browser, for each scheme and width. Its body keeps the loop's indentation. */
+async function checkPages() {
 for (const scheme of SCHEMES) {
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     const where = `${scheme} ${viewport.width}`;
@@ -175,7 +189,7 @@ for (const scheme of SCHEMES) {
       if (!brand) record('brand-first-screen', where, false, 'the README has no brand image (jm-on-light / jm-on-dark)');
       else {
         const whole = brand.top >= screen.top && brand.bottom <= screen.bottom && brand.width > 0 && brand.naturalWidth > 0;
-        const ink = await inkShare(await imgLocator(page, brand.index).screenshot(), INK[scheme]);
+        const ink = await inkShare(await shot(imgLocator(page, brand.index)), INK[scheme]);
         const themed = BRAND[scheme].test(brand.src) && ink >= MIN_INK;
         record('brand-first-screen', where, whole && themed,
           `${path.basename(new URL(brand.src).pathname)} at ${Math.round(brand.top)}–${Math.round(brand.bottom)}, `
@@ -211,9 +225,9 @@ for (const scheme of SCHEMES) {
         await loc.scrollIntoViewIfNeeded();
         await page.waitForFunction((i) => document.querySelectorAll('article.markdown-body img')[i].complete, anim.index,
           { timeout: 30_000 }).catch(() => {});
-        const a = await loc.screenshot();
+        const a = await shot(loc);
         await page.waitForTimeout(1500);
-        const b = await loc.screenshot();
+        const b = await shot(loc);
         record('animations-play', where, !same(a, b),
           `${path.basename(new URL(anim.src).pathname)}: ${same(a, b) ? 'two captures 1.5 s apart are equal' : 'plays'}`);
       }
@@ -276,6 +290,14 @@ for (const scheme of SCHEMES) {
       `${path.basename(new URL(brand.src).pathname)}: ${still ? 'still' : 'moves with reduced motion'}`);
   }
   await context.close();
+}
+}
+
+// A run that throws has no verdict on the assertions it did not reach, so it is red by name, never a bare crash.
+try {
+  await checkPages();
+} catch (e) {
+  record('check-crashed', 'run', false, String(e?.message ?? e).split('\n')[0]);
 }
 await browser.close();
 
