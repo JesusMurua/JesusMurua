@@ -1,14 +1,40 @@
-# Hi, I'm Jesús Murúa 👋
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/brand/jm-on-dark-still.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/jm-on-dark.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/brand/jm-on-light-still.svg">
+    <img src="assets/brand/jm-on-light.svg" width="200" alt="JM_">
+  </picture>
+</p>
 
-**Senior Full-Stack Developer & Tech Lead** based in Hermosillo, Mexico.
-10 years building enterprise systems and SaaS products with Angular and .NET — backend, frontend and design, end to end.
+<h1 align="center">Jesús Murúa</h1>
+
+<p align="center">
+  <b>Senior Full-Stack Developer & Tech Lead</b> · Angular + .NET · Hermosillo, Mexico<br>
+  🟢 Open to remote senior roles
+</p>
+
+<p align="center">
+  <a href="https://jesusmurua.github.io">jesusmurua.github.io</a> ·
+  <a href="https://www.linkedin.com/in/jesus-murua">LinkedIn</a> ·
+  <a href="mailto:jesusmuruar@gmail.com">Email</a> ·
+  <a href="https://finomx.app">Fino (finomx.app)</a>
+</p>
+
+<p align="center">
+  10 years building enterprise systems and SaaS products with Angular and .NET — backend, frontend and design, end
+  to end.
+</p>
 
 ---
 
 ## What I'm building right now
 
 <p align="center">
-  <img src="assets/fino-logo.png" width="180" alt="Fino">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/fino-logo-blanco.png">
+    <img src="assets/fino-logo.png" width="180" alt="Fino">
+  </picture>
 </p>
 
 **Fino** is a multi-tenant SaaS platform that runs the daily operation of small businesses across 120+ business types
@@ -18,13 +44,9 @@ sole developer.
 **[finomx.app](https://finomx.app)**
 
 <p align="center">
-  <img src="assets/fino-restaurant.gif" width="760" alt="Fino's restaurant hub: the floor map with every table state, reception with today's reservations and waitlist, a delivery order accepted, and a table paying a split bill in cash and card with tip">
-  <br><sub>The restaurant hub: floor, reception, delivery, and a table paying a split bill (cash + card, with tip)</sub>
-</p>
-
-<p align="center">
-  <img src="assets/fino-pos.gif" width="300" alt="Fino point of sale on a phone: pick two products, choose a size, charge, change due">
-  <br><sub>The counter on a phone: two products, a size, charge, change due</sub>
+  <img src="assets/fino-restaurant.webp" width="72%" alt="Fino's restaurant hub: the floor map with every table state, reception with today's reservations and waitlist, a delivery order accepted, and a table paying a split bill in cash and card with tip">
+  <img src="assets/fino-pos.webp" width="21%" alt="Fino point of sale on a phone: pick two products, choose a size, charge, change due">
+  <br><sub>The restaurant hub: floor, reception, delivery, and a table paying a split bill (cash + card, with tip) · The counter on a phone: two products, a size, charge, change due</sub>
 </p>
 
 **What it does**
@@ -43,7 +65,10 @@ sole developer.
 **How it fits together**
 
 <p align="center">
-  <img src="assets/fino-architecture.png" width="100%" alt="How Fino fits together: the business app, the admin console and the marketing site on Vercel, and a Windows print bridge, talk to the Fino API (.NET 10 on Render with Docker), which uses PostgreSQL on Supabase, Stripe, Mercado Pago and Clip for payments, receives Uber Eats, Rappi and DiDi Food orders by webhook, and sends email through Resend; CI/CD runs on GitHub Actions with shared contract tests, and Cloudflare serves DNS and email routing">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/fino-architecture-dark.png">
+    <img src="assets/fino-architecture.png" width="100%" alt="How Fino fits together: the business app, the admin console and the marketing site on Vercel, and a Windows print bridge, talk to the Fino API (.NET 10 on Render with Docker), which uses PostgreSQL on Supabase, Stripe, Mercado Pago and Clip for payments, receives Uber Eats, Rappi and DiDi Food orders by webhook, and sends email through Resend; CI/CD runs on GitHub Actions with shared contract tests, and Cloudflare serves DNS and email routing">
+  </picture>
 </p>
 
 **How it's engineered**
@@ -57,17 +82,17 @@ sole developer.
 
 **Tech stack**
 
-```
-Backend   │ .NET 10 · ASP.NET Core · EF Core · PostgreSQL (Supabase) · SignalR · Clean Architecture
-Frontend  │ Angular 22 · PrimeNG 22 · TypeScript · Signals · RxJS · Dexie.js (offline-first PWA)
-Landing   │ Next.js
-Hardware  │ Web Bluetooth · ESC/POS · .NET Windows bridge · Web Push
-Infra     │ Vercel · Render (Docker) · Supabase · Cloudflare · GitHub Actions (GitHub-hosted, Blacksmith and self-hosted runners)
-Payments  │ Stripe · MercadoPago · Clip
-Delivery  │ Uber Eats · Rappi · DiDi Food
-Testing   │ xUnit + real PostgreSQL · Karma · Playwright · Vitest · contract tests · mutation testing
-AI        │ Claude Code (AI coding agents)
-```
+| Area | Stack |
+| --- | --- |
+| **Backend** | .NET 10 · ASP.NET Core · EF Core · PostgreSQL (Supabase) · SignalR · Clean Architecture |
+| **Frontend** | Angular 22 · PrimeNG 22 · TypeScript · Signals · RxJS · Dexie.js (offline-first PWA) |
+| **Landing** | Next.js |
+| **Hardware** | Web Bluetooth · ESC/POS · .NET Windows bridge · Web Push |
+| **Infra** | Vercel · Render (Docker) · Supabase · Cloudflare · GitHub Actions (GitHub-hosted, Blacksmith and self-hosted runners) |
+| **Payments** | Stripe · MercadoPago · Clip |
+| **Delivery** | Uber Eats · Rappi · DiDi Food |
+| **Testing** | xUnit + real PostgreSQL · Karma · Playwright · Vitest · contract tests · mutation testing |
+| **AI** | Claude Code (AI coding agents) |
 
 ---
 
@@ -79,23 +104,12 @@ military bases, schools). Stack: .NET 9 · Angular 18 · SQL Server · Azure.
 - **97% faster plan generation** — from ~1 hour to ~2 minutes for 3,500+ rooms; the root cause was .NET Gen2 garbage
   collection pressure, not I/O
 - **40% smaller production payloads** — replaced full entity eager-loading with targeted projections
-- **Floor Care Planner** — designed the UX from scratch and led the implementation: reschedule logic by date, team
-  and shift, team capacity algorithms, real-time polling
 - **Legacy migration** to .NET 9 + Angular 18, with the coding standards and CI/CD pipeline the team adopted
-- **Azure Form Recognizer + OCR** to extract data from scanned field forms, with human review below a confidence
-  threshold
-- Full **i18n** across 8+ modules, and mentoring of developers on backend and frontend
+
+[More on my site →](https://jesusmurua.github.io/#work-title)
 
 ---
 
 ## Certifications
 
-- Angular Intermediate & Basic — HackerRank (2026)
-- C#, ASP.NET, MSSQL, Angular, JavaScript — Verified by Talently (2024)
-
----
-
-## Connect
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Jesus%20Murua-0077B5?style=flat&logo=linkedin)](https://www.linkedin.com/in/jesus-murua)
-[![Email](https://img.shields.io/badge/Email-jesusmuruar%40gmail.com-D14836?style=flat&logo=gmail)](mailto:jesusmuruar@gmail.com)
+Angular (Intermediate) — HackerRank, 2026 · C#, ASP.NET, MSSQL, Angular, JavaScript — Verified by Talently, 2024

@@ -1,0 +1,16 @@
+{
+  "name": "profile-tools",
+  "private": true,
+  "description": "Builds the images the profile README shows and checks the published profile",
+  "type": "module",
+  "scripts": {
+    "diagram": "node build.mjs",
+    "animations": "node animations.mjs",
+    "check": "node check-profile.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.59.1",
+    "sharp": "^0.34.5",
+    "simple-icons": "^16.38.1"
+  }
+}
