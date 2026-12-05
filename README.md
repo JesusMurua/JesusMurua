@@ -112,4 +112,10 @@ military bases, schools). Stack: .NET 9 · Angular 18 · SQL Server · Azure.
 
 ## Certifications
 
-Angular (Intermediate) — HackerRank, 2026 · C#, ASP.NET, MSSQL, Angular, JavaScript — Verified by Talently, 2024
+[Angular (Intermediate)](https://www.hackerrank.com/certificates/31d945f49f37) — HackerRank, 2026 ·
+[C#](https://talently.tech/certification/3898f522-ae3d-4548-a47e-e8515d086c82),
+[ASP.NET](https://talently.tech/certification/8df627e5-0ef4-49ed-b742-e464271c7d81),
+[.NET Framework](https://talently.tech/certification/d38bb4a6-2def-4a8e-902c-6a7bd4379186),
+[MSSQL](https://talently.tech/certification/f2552f54-2db9-49de-af93-03f6a62d1b14),
+[Angular](https://talently.tech/certification/cc9f074f-e5f0-48a5-b529-77bf83a9470d),
+[JavaScript](https://talently.tech/certification/03702df7-bea5-4875-b74c-e3a634aad978) — Verified by Talently, 2024
