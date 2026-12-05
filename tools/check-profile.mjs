@@ -9,8 +9,9 @@
 //
 // It opens the page in Chromium with no stored session, in the light and the dark colour scheme, at 1440×900 and at
 // 390×844, and asserts on what the browser actually rendered:
-//   brand-first-screen              desktop: the README's brand image is whole inside the first screen and its
-//                                   currentSrc is the one for the theme (jm-on-light / jm-on-dark)
+//   brand-first-screen              desktop: the README's brand image is whole inside the first screen, its
+//                                   currentSrc is the one for the theme (jm-on-light / jm-on-dark), and at least 5% of
+//                                   its rendered pixels carry the theme's letter colour against the background
 //   site-link-first-screen-desktop  desktop: a link to jesusmurua.github.io inside the README, in the first screen
 //   site-link-first-screen-phone    phone: a link to jesusmurua.github.io anywhere in the first screen of the profile
 //   theme-variants                  the Fino logo and the architecture diagram load the file for the theme
@@ -33,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -64,6 +66,23 @@ const record = (name, where, ok, detail) => {
 // loaded as an image, so the page's <source media> has to choose it.
 const BRAND = { light: /\/jm-on-light\.svg(\?|$)/, dark: /\/jm-on-dark\.svg(\?|$)/ };
 const BRAND_ANY = /\/jm-on-(light|dark)(-still)?\.svg(\?|$)/;
+// The letters' colour the theme must show, and the share of the brand's pixels that must carry it. The file name
+// alone would pass a swapped drawing; the pixels are what the visitor sees.
+const INK = { light: [0x12, 0x10, 0x0e], dark: [0xef, 0xe9, 0xe1] };
+const MIN_INK = 0.05;
+
+/**
+ * Share (0–1) of a capture's pixels within 48 of `ink` (RGB distance) and more than 48 away from the background,
+ * read at the capture's top-left corner, which the drawing's margin leaves empty.
+ */
+async function inkShare(png, ink) {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const bg = [data[0], data[1], data[2]];
+  const dist = (i, c) => Math.hypot(data[i] - c[0], data[i + 1] - c[1], data[i + 2] - c[2]);
+  let hits = 0;
+  for (let i = 0; i < data.length; i += info.channels) if (dist(i, ink) < 48 && dist(i, bg) > 48) hits++;
+  return hits / (data.length / info.channels);
+}
 const FINO_LOGO = { light: /\/fino-logo\.png(\?|$)/, dark: /\/fino-logo-blanco\.png(\?|$)/ };
 const DIAGRAM = { light: /\/fino-architecture\.png(\?|$)/, dark: /\/fino-architecture-dark\.png(\?|$)/ };
 const ANIMATIONS = { restaurant: /\/fino-restaurant\.(gif|webp)(\?|$)/, phone: /\/fino-pos\.(gif|webp)(\?|$)/ };
@@ -156,9 +175,11 @@ for (const scheme of SCHEMES) {
       if (!brand) record('brand-first-screen', where, false, 'the README has no brand image (jm-on-light / jm-on-dark)');
       else {
         const whole = brand.top >= screen.top && brand.bottom <= screen.bottom && brand.width > 0 && brand.naturalWidth > 0;
-        const themed = BRAND[scheme].test(brand.src);
+        const ink = await inkShare(await imgLocator(page, brand.index).screenshot(), INK[scheme]);
+        const themed = BRAND[scheme].test(brand.src) && ink >= MIN_INK;
         record('brand-first-screen', where, whole && themed,
           `${path.basename(new URL(brand.src).pathname)} at ${Math.round(brand.top)}–${Math.round(brand.bottom)}, `
+          + `${(ink * 100).toFixed(1)}% of its pixels in the theme's ink, `
           + `first screen ${Math.round(screen.top)}–${Math.round(screen.bottom)}${themed ? '' : ', wrong theme'}`
           + `${brand.naturalWidth > 0 ? '' : ', not loaded'}`);
       }
