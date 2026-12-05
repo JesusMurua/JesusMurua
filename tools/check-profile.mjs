@@ -23,6 +23,8 @@
 //   no-broken-image                 every README image has naturalWidth > 0, after scrolling the page to the end
 //   no-third-party-image            no README image is served from camo.githubusercontent.com
 //   site-answers                    https://jesusmurua.github.io/ answers 200
+//   certification-links             the README's Certifications line links 7 credentials (HackerRank 1, Talently 6),
+//                                   and each answers 200 without a session, fetched with a browser's user agent
 //
 // The first screen: on the profile it is the viewport at scroll 0. On a file view the README starts lower than on
 // the profile, so the first screen is the README's first 676 points: 900 minus the 224 where the README starts on
@@ -293,11 +295,47 @@ for (const scheme of SCHEMES) {
 }
 }
 
+// The credentials the Certifications line links, and a browser's user agent: the issuers answer a bare client
+// differently from a visitor.
+const CERTIFICATION_LINKS = 7;
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+
+/** certification-links: the links of the paragraphs under the README's «Certifications» heading, each fetched. */
+async function checkCertifications() {
+  const { context, page } = await open(URL_, VIEWPORTS.desktop, 'light');
+  const links = await page.$$eval('article.markdown-body h2', (hs) => {
+    const h = hs.find((x) => x.textContent.trim() === 'Certifications');
+    if (!h) return null;
+    const out = [];
+    // GitHub wraps a heading in div.markdown-heading; the line is the paragraphs after it, up to the next block.
+    for (let el = (h.closest('.markdown-heading') ?? h).nextElementSibling; el && el.tagName === 'P'; el = el.nextElementSibling) {
+      out.push(...[...el.querySelectorAll('a[href]')].map((a) => a.href));
+    }
+    return out;
+  });
+  await context.close();
+  if (!links) { record('certification-links', 'README', false, 'no «Certifications» heading'); return; }
+  record('certification-links', 'README', links.length === CERTIFICATION_LINKS, `${links.length} link(s) (want ${CERTIFICATION_LINKS})`);
+  for (const url of links) {
+    try {
+      const res = await fetch(url, { redirect: 'follow', headers: { 'user-agent': BROWSER_UA }, signal: AbortSignal.timeout(30_000) });
+      record('certification-links', url, res.status === 200, `HTTP ${res.status}`);
+    } catch (e) {
+      record('certification-links', url, false, String(e?.message ?? e));
+    }
+  }
+}
+
 // A run that throws has no verdict on the assertions it did not reach, so it is red by name, never a bare crash.
 try {
   await checkPages();
 } catch (e) {
   record('check-crashed', 'run', false, String(e?.message ?? e).split('\n')[0]);
+}
+try {
+  await checkCertifications();
+} catch (e) {
+  record('check-crashed', 'certifications', false, String(e?.message ?? e).split('\n')[0]);
 }
 await browser.close();
 
